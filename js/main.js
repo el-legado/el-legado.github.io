@@ -68,4 +68,21 @@ if (citaTemporada) {
   }
 }
 
+// Fotos de temporada en la galería: de octubre a marzo se usa la versión de verano (data-verano-*).
+// Si la foto de verano no carga, vuelve a la de siempre.
+const esVerano = (m => m >= 10 || m <= 3)(new Date().getMonth() + 1);
+if (esVerano) {
+  document.querySelectorAll('img[data-verano-src]').forEach(img => {
+    const original = { src: img.getAttribute('src'), srcset: img.getAttribute('srcset'), alt: img.alt };
+    img.addEventListener('error', () => {
+      img.classList.remove('es-verano');
+      img.srcset = original.srcset; img.src = original.src; img.alt = original.alt;
+    }, { once: true });
+    img.classList.add('es-verano');
+    img.srcset = img.dataset.veranoSrcset;
+    img.src = img.dataset.veranoSrc;
+    if (img.dataset.veranoAlt) img.alt = img.dataset.veranoAlt;
+  });
+}
+
 document.getElementById('year').textContent = new Date().getFullYear();
